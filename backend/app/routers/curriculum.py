@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 from sqlalchemy.orm import Session
 from datetime import datetime
+from typing import List
 
 from app import models, schemas
 from app.dependencies import get_db, get_current_user
@@ -13,42 +14,42 @@ router = APIRouter()
 def create_course(
     course_in: schemas.CourseCreate,
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user = Depends(get_current_user),
 ):
     if user.role != "staff":
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only staff may create courses")
-    course = models.Course(**course_in.dict())
-    db.add(course)
+    new = models.Course(**course_in.dict())
+    db.add(new)
     db.commit()
-    db.refresh(course)
-    return course
+    db.refresh(new)
+    return new
 
 @router.post("/lessons", response_model=schemas.LessonOut)
 def create_lesson(
     lesson_in: schemas.LessonCreate,
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user = Depends(get_current_user),
 ):
     if user.role != "staff":
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only staff may create lessons")
-    lesson = models.Lesson(**lesson_in.dict())
-    db.add(lesson)
+    new = models.Lesson(**lesson_in.dict())
+    db.add(new)
     db.commit()
-    db.refresh(lesson)
-    return lesson
+    db.refresh(new)
+    return new
 
-# --- Read all ---
-@router.get("/courses", response_model=list[schemas.CourseOut])
+# --- List all ---
+@router.get("/courses", response_model=List[schemas.CourseOut])
 def list_courses(
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user = Depends(get_current_user),
 ):
     return db.query(models.Course).all()
 
-@router.get("/my-lessons", response_model=list[schemas.LessonOut])
+@router.get("/my-lessons", response_model=List[schemas.LessonOut])
 def read_available_lessons(
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user = Depends(get_current_user),
 ):
     now = datetime.utcnow()
     return (
@@ -63,7 +64,7 @@ def read_available_lessons(
 def get_course(
     course_id: int = Path(..., ge=1),
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user = Depends(get_current_user),
 ):
     course = db.query(models.Course).get(course_id)
     if not course:
@@ -74,7 +75,7 @@ def get_course(
 def get_lesson(
     lesson_id: int = Path(..., ge=1),
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user = Depends(get_current_user),
 ):
     lesson = db.query(models.Lesson).get(lesson_id)
     if not lesson:
@@ -87,7 +88,7 @@ def update_course(
     course_in: schemas.CourseCreate,
     course_id: int = Path(..., ge=1),
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user = Depends(get_current_user),
 ):
     if user.role != "staff":
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only staff may edit courses")
@@ -105,7 +106,7 @@ def update_lesson(
     lesson_in: schemas.LessonCreate,
     lesson_id: int = Path(..., ge=1),
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user = Depends(get_current_user),
 ):
     if user.role != "staff":
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only staff may edit lessons")

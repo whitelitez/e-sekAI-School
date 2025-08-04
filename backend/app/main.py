@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .database import init_db
 from .routers import auth
 from .routers import curriculum
+from .routers import attendance
 
 app = FastAPI()
 
@@ -37,6 +38,12 @@ app.include_router(
     curriculum.router,
     prefix="/v1/curriculum",
     tags=["curriculum"],
+)
+
+app.include_router(
+    attendance.router,
+    prefix="/v1/attendance",
+    tags=["attendance"],
 )
 
 # A simple root endpoint

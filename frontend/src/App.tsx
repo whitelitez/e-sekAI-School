@@ -7,42 +7,43 @@ import ManageCurriculum from "./pages/ManageCurriculum";
 import Curriculum from "./pages/Curriculum";
 import EditCourse from "./pages/EditCourse";
 import EditLesson from "./pages/EditLesson";
-import { getToken } from "./services/auth";
+import AttendanceSheet from "./pages/AttendanceSheet";
+import AttendanceHistory from "./pages/AttendanceHistory";
+import { getToken, getUser } from "./services/auth";
 
-function App() {
+export default function App() {
   const token = getToken();
+  const user = getUser();
+
+  if (!token) {
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </BrowserRouter>
+    );
+  }
 
   return (
     <BrowserRouter>
       <Routes>
-        {/* Redirect root based on login status */}
-        <Route
-          path="/"
-          element={<Navigate to={token ? "/dashboard" : "/login"} replace />}
-        />
-
-        {/* Public login route */}
-        <Route path="/login" element={<Login />} />
-
-        {token ? (
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/curriculum" element={<Curriculum />} />
+        <Route path="/attendance-history" element={<AttendanceHistory />} />
+        {user?.role === "staff" && (
           <>
-            {/* Protected routes */}
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/curriculum" element={<Curriculum />} />
             <Route path="/manage-curriculum" element={<ManageCurriculum />} />
             <Route path="/edit-course/:courseId" element={<EditCourse />} />
             <Route path="/edit-lesson/:lessonId" element={<EditLesson />} />
-
-            {/* Fallback for any other path */}
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/attendance-sheet" element={<AttendanceSheet />} />
           </>
-        ) : (
-          /* If not logged in, redirect everything else to login */
-          <Route path="*" element={<Navigate to="/login" replace />} />
         )}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );
 }
-
-export default App;

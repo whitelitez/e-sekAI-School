@@ -1,26 +1,28 @@
+// frontend/src/pages/EditLesson.tsx
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { fetchLesson, updateLesson } from "../services/curriculum";
+import { fetchLesson, updateLesson, LessonOut } from "../services/curriculum";
 
-export default function EditLesson() {
+const EditLesson: React.FC = () => {
   const { lessonId } = useParams<{ lessonId: string }>();
   const id = Number(lessonId);
   const navigate = useNavigate();
 
-  const [courseId, setCourseId] = useState(1);
-  const [title, setTitle] = useState("");
-  const [url, setUrl] = useState("");
-  const [release, setRelease] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [courseId, setCourseId] = useState<number>(1);
+  const [title, setTitle]       = useState<string>("");
+  const [url, setUrl]           = useState<string>("");
+  const [release, setRelease]   = useState<string>("");
+  const [msg, setMsg]           = useState<string>("");
 
   useEffect(() => {
+    if (!id) return;
     fetchLesson(id)
-      .then((l: any) => {
+      .then((l: LessonOut & { course_id: number }) => {
         setCourseId(l.course_id);
         setTitle(l.title);
         setUrl(l.content_url);
-        // ensure we drop the seconds for datetime-local
-        setRelease(l.release_datetime.slice(0,16));
+        // Trim to "YYYY-MM-DDTHH:MM" for datetime-local
+        setRelease(l.release_datetime.slice(0, 16));
       })
       .catch(() => setMsg("Failed to load lesson"));
   }, [id]);
@@ -34,7 +36,7 @@ export default function EditLesson() {
         release_datetime: release,
       });
       setMsg("Lesson updated!");
-      setTimeout(() => navigate("/curriculum"), 1000);
+      setTimeout(() => navigate("/manage-curriculum"), 1000);
     } catch {
       setMsg("Error updating lesson");
     }
@@ -42,50 +44,62 @@ export default function EditLesson() {
 
   return (
     <div style={{ padding: "2rem" }}>
-      <Link to="/curriculum">← Back to Curriculum</Link>
+      <Link to="/manage-curriculum">← Back to Manage Curriculum</Link>
       <h1>Edit Lesson #{id}</h1>
 
-      <div>
-        <label>Course ID<br/>
+      {msg && <p style={{ marginBottom: "1rem" }}>{msg}</p>}
+
+      <div style={{ marginBottom: "1rem" }}>
+        <label>
+          Course ID<br/>
           <input
             type="number"
             value={courseId}
             onChange={e => setCourseId(+e.target.value)}
-            style={{ width: "100px" }}
+            style={{ width: "100px", padding: "0.25rem" }}
           />
         </label>
       </div>
-      <div style={{ marginTop: "1rem" }}>
-        <label>Title<br/>
+
+      <div style={{ marginBottom: "1rem" }}>
+        <label>
+          Title<br/>
           <input
             value={title}
             onChange={e => setTitle(e.target.value)}
-            style={{ width: "100%" }}
+            style={{ width: "100%", padding: "0.5rem" }}
           />
         </label>
       </div>
-      <div style={{ marginTop: "1rem" }}>
-        <label>Content URL<br/>
+
+      <div style={{ marginBottom: "1rem" }}>
+        <label>
+          Content URL<br/>
           <input
             value={url}
             onChange={e => setUrl(e.target.value)}
-            style={{ width: "100%" }}
+            style={{ width: "100%", padding: "0.5rem" }}
           />
         </label>
       </div>
-      <div style={{ marginTop: "1rem" }}>
-        <label>Release Date/Time<br/>
+
+      <div style={{ marginBottom: "1rem" }}>
+        <label>
+          Release Date/Time<br/>
           <input
             type="datetime-local"
             value={release}
             onChange={e => setRelease(e.target.value)}
+            style={{ padding: "0.25rem" }}
           />
         </label>
       </div>
-      <button onClick={handleSave} style={{ marginTop: "1rem" }}>
+
+      <button onClick={handleSave} style={{ padding: "0.5rem 1rem" }}>
         Save Changes
       </button>
-      {msg && <p style={{ marginTop: "1rem" }}>{msg}</p>}
     </div>
   );
-}
+};
+
+export default EditLesson;

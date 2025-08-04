@@ -1,6 +1,7 @@
+# backend/app/schemas.py
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Literal, List
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -29,6 +30,7 @@ class LessonCreate(BaseModel):
 
 class LessonOut(BaseModel):
     id: int
+    course_id: int
     title: str
     content_url: str
     release_datetime: datetime
@@ -38,13 +40,30 @@ class LessonOut(BaseModel):
 
 class CourseCreate(BaseModel):
     title: str
-    description: str | None = None
+    description: Optional[str] = None
 
 class CourseOut(BaseModel):
     id: int
     title: str
-    description: str | None
-    lessons: list[LessonOut] = []
+    description: Optional[str]
+    lessons: List[LessonOut] = []
 
     class Config:
-        from_attributes = True    
+        from_attributes = True
+
+class AttendanceRecord(BaseModel):
+    user_id: int
+    status: Literal["pending","present", "absent", "late"]
+
+class AttendanceBulk(BaseModel):
+    records: List[AttendanceRecord]
+
+class AttendanceOut(BaseModel):
+    id: int
+    lesson_id: int
+    user_id: int
+    status: str
+    timestamp: datetime
+
+    class Config:
+        orm_mode = True

@@ -1,3 +1,5 @@
+# backend/app/models.py
+from datetime import datetime
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from .database import Base
@@ -31,3 +33,15 @@ class Lesson(Base):
     release_datetime = Column(DateTime, nullable=False)
 
     course = relationship("Course", back_populates="lessons")
+
+class Attendance(Base):
+    __tablename__ = "attendance"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    lesson_id  = Column(Integer, ForeignKey("lessons.id"), nullable=False)
+    user_id    = Column(Integer, ForeignKey("users.id"), nullable=False)
+    status     = Column(String, nullable=False, default="present")  # present|absent|late
+    timestamp  = Column(DateTime, default=datetime.utcnow)
+
+    lesson = relationship("Lesson")
+    user   = relationship("User")

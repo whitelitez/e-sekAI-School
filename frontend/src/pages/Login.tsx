@@ -1,6 +1,7 @@
+// frontend/src/pages/Login.tsx
 import React, { useState } from "react";
-import { login, saveToken } from "../services/auth";
 import { useNavigate } from "react-router-dom";
+import { login } from "../services/auth";
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -10,42 +11,33 @@ const Login: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     try {
-      const data = await login(email, password);
-      saveToken(data.access_token);
+      await login(email, password);
       navigate("/dashboard");
+      window.location.reload();      // ← force React to re‐read token & user
     } catch {
       setError("Login failed. Check your email and password.");
     }
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: "2rem auto" }}>
-      <h2>Login to e-sekAI School GK</h2>
+    <div style={{ padding: "2rem" }}>
+      <h1>Log In</h1>
       {error && <p style={{ color: "red" }}>{error}</p>}
       <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email:</label><br />
-          <input
-            type="email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        <div style={{ marginTop: "1rem" }}>
-          <label>Password:</label><br />
-          <input
-            type="password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            required
-          />
-        </div>
-        <button type="submit" style={{ marginTop: "1rem" }}>
-          Log In
-        </button>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+        /><br/>
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+        /><br/>
+        <button type="submit">Log in</button>
       </form>
     </div>
   );
