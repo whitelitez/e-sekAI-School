@@ -50,3 +50,4 @@ app.include_router(
 @app.get("/")
 def read_root():
     return {"message": "Hello, e-sekAI School GK!"}
+#test
